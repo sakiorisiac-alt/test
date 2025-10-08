@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>モノ編診断 | もったいない診断</title>
+    <meta name="description" content="持ち物や日用品に関するもったいない行動パターンを診断します。16問の質問であなたのタイプを発見しましょう。">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f0fff4 0%, #e6ffe6 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            padding-top: 50px;
+        }
+
+        .diagnosis-card {
+            background: white;
+            border-radius: 25px;
+            padding: 50px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .header p {
+            color: #5a6c7d;
+            font-size: 1.2em;
+        }
+
+        .progress-container {
+            margin-bottom: 40px;
+        }
+
+        .progress-bar {
+            background: #e6ffe6;
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #52c41a, #73d13d);
+            border-radius: 6px;
+            transition: width 0.4s ease;
+            width: 6.25%; /* 1/16 */
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #5a6c7d;
+            font-weight: 500;
+            font-size: 1.1em;
+        }
+
+        .question-container {
+            margin-bottom: 40px;
+        }
+
+        .category-tag {
+            display: inline-block;
+            background: linear-gradient(135deg, #52c41a, #73d13d);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .question-text {
+            font-size: 1.5em;
+            color: #2c3e50;
+            margin-bottom: 35px;
+            line-height: 1.4;
+            font-weight: 500;
+        }
+
+        .answers-grid {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .answer-btn {
+            background: #f8f9fa;
+            border: 3px solid #e9ecef;
+            padding: 20px 25px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-size: 1.1em;
+            font-family: 'Noto Sans JP', sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .answer-btn:hover {
+            background: #f0fff4;
+            border-color: #52c41a;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(82, 196, 26, 0.15);
+        }
+
+        .answer-btn.selected {
+            background: linear-gradient(135deg, #52c41a, #73d13d);
+            border-color: #52c41a;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(82, 196, 26, 0.3);
+        }
+
+        .answer-btn.selected::after {
+            content: '✓';
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.4em;
+            font-weight: bold;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            padding: 15px 35px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+
+        .prev-btn {
+            background: #6c757d;
+            color: white;
+        }
+
+        .prev-btn:hover:not(:disabled) {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .prev-btn:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #52c41a, #73d13d);
+            color: white;
+        }
+
+        .next-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(82, 196, 26, 0.4);
+        }
+
+        .next-btn:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .back-to-top {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .back-btn {
+            background: none;
+            border: 2px solid #52c41a;
+            color: #52c41a;
+            padding: 12px 25px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Noto Sans JP', sans-serif;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .back-btn:hover {
+            background: #52c41a;
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        /* レスポンシブデザイン */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+                padding-top: 30px;
+            }
+            
+            .diagnosis-card {
+                padding: 30px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .question-text {
+                font-size: 1.3em;
+            }
+            
+            .navigation {
+                flex-direction: column;
+            }
+            
+            .nav-btn {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .diagnosis-card {
+                padding: 20px;
+                border-radius: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .question-text {
+                font-size: 1.2em;
+            }
+            
+            .answer-btn {
+                padding: 15px 20px;
+                font-size: 1em;
+            }
+        }
+
+        /* アクセシビリティ */
+        .answer-btn:focus {
+            outline: 3px solid #52c41a;
+            outline-offset: 2px;
+        }
+
+        .nav-btn:focus {
+            outline: 3px solid #52c41a;
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="diagnosis-card">
+            <!-- ヘッダー -->
+            <div class="header">
+                <h1>📦 モノ編診断</h1>
+                <p>持ち物や日用品に関する質問にお答えください</p>
+            </div>
+
+            <!-- プログレスバー -->
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar"></div>
+                </div>
+                <p class="progress-text" id="progressText">質問 1 / 16</p>
+            </div>
+
+            <!-- 質問コンテナ -->
+            <div class="question-container" id="questionContainer">
+                <!-- 質問がここに表示される -->
+            </div>
+
+            <!-- ナビゲーション -->
+            <div class="navigation">
+                <button class="nav-btn prev-btn" id="prevBtn" onclick="previousQuestion()" disabled>前の質問</button>
+                <button class="nav-btn next-btn" id="nextBtn" onclick="nextQuestion()" disabled>次の質問</button>
+            </div>
+
+            <!-- トップに戻るボタン -->
+            <div class="back-to-top">
+                <a href="#" class="back-btn" onclick="backToTop()">トップに戻る</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // モノ編の質問データ
+        const thingsQuestions = [
+            // リソース活用の源泉 (P vs D)
+            { category: "リソース活用の源泉", text: "ノートやルーズリーフを、余らせずに最後まで使い切っている", type: "P" },
+            { category: "リソース活用の源泉", text: "ものを購入する前に、本当に必要なものかどうかを考えることが多い", type: "P" },
+            { category: "リソース活用の源泉", text: "サイズが合わなくなった服を雑巾や小物入れに作り直すことがある", type: "D" },
+            { category: "リソース活用の源泉", text: "使わなくなったものでも、新たな形で再利用することが多い", type: "D" },
+            
+            // 価値を置く対象 (O vs E)
+            { category: "価値を置く対象", text: "壊れても、まだ使えそうなものをすぐには処分しない", type: "O" },
+            { category: "価値を置く対象", text: "持っているものに思い入れがあり、捨てるときに迷うことが多い", type: "O" },
+            { category: "価値を置く対象", text: "壊れたら、新しいものを買った方が効率的だと思う", type: "E" },
+            { category: "価値を置く対象", text: "ものにこだわるより、時間や手間を優先して選択する", type: "E" },
+            
+            // 判断のスコープ (C vs F)
+            { category: "判断のスコープ", text: "裏紙を捨てずにその場でメモや落書きに使うことがある", type: "C" },
+            { category: "判断のスコープ", text: "使わない部屋の電気はすぐに消すようにしている", type: "C" },
+            { category: "判断のスコープ", text: "大量生産や使い捨てが環境に与える影響について考えることがある", type: "F" },
+            { category: "判断のスコープ", text: "リサイクル商品やエシカルな商品を選ぶことが多い", type: "F" },
+            
+            // 価値 (M vs S)
+            { category: "価値", text: "ものを買うとき、流行よりも、自分が気に入るかで選ぶことが多い", type: "M" },
+            { category: "価値", text: "自分が気に入って使えるかどうかが、ものの一番大きな価値だと思う", type: "M" },
+            { category: "価値", text: "着なくなった服をリサイクルやフリマアプリに出すことが多い", type: "S" },
+            { category: "価値", text: "シェアリングサービスを利用することがある", type: "S" }
+        ];
+
+        // 16タイプの結果データ
+        const resultTypes = {
+            "POCM": { title: "倹約家", animal: "1", category: "堅実に守る型", description: "モノを大切にし、計画的に使い切る力があります。自分のペースでモノを無駄なく活用できますが、他人とのシェアや新しい効率的な方法の取り入れは苦手かもしれません。" ,suggestion:"使わないモノを人に譲るなど、社会的な循環の意識が薄い。予期せぬ無駄に対応するのが苦手で、臨機応変な活用ができない。修理費用が高くつくと、結局捨ててしまうなど、モノへのこだわりが裏目に出ることがある。",
+                      lets:"不要になったモノは、捨てる前にフリマアプリや地域の不用品交換会で、誰かの役に立つかもしれないと考えてみましょう。",good:"計画的にモノを使い切るので、無駄な買い物や使い残しが少ない。モノに愛情を注ぎ、大切に扱うことで長く使うことができる。堅実で、自分にとって本当に必要なモノだけを持つミニマリスト志向。"},
+            "POCS": { title: "修繕士", animal: "2", category: "つなぐ型", description: "壊れたモノを修理して次世代や他人に渡すことができます。伝統的な修理方法や保存法は得意ですが、新しい効率的な方法や技術には疎いかもしれません。",suggestion: "新しいサービスや便利な方法を取り入れるのが苦手。修理に時間や労力をかけすぎて、効率が悪いと感じてしまう。修理できないモノをなかなか捨てられず、家の中に不要なモノが溜まりやすい。",
+                      lets:"修理にこだわりすぎず、時には効率的な代替品やレンタルサービスも視野に入れて、時間と労力のバランスを意識してみましょう。",good:"壊れたモノを修理して再利用することで、ゴミを減らせる。モノを次世代や他人に引き継ぐ意識が高く、社会貢献につながる。モノを長く大切に使うため、結果的に出費を抑えることができる。"},
+            "POFM": { title: "守護者", animal: "3", category: "未来を見据える型", description: "長期的にモノを残す意識が高く、将来のことを考えて持続的に管理できます。ただし、自分だけの価値観にこだわりすぎて、柔軟性に欠けることがあります。",suggestion: "自分の価値観にこだわりがあり、他人や社会の価値観とのズレに気づきにくい。本当に必要なモノでも、自分の価値観に合わないと手に入れるのをやめてしまう。目の前の小さな無駄には気づきにくく、日々の生活でうっかり無駄を出してしまうことがある。",
+                      lets:"「未来の誰か」も使えるかという視点を持ち、自分の価値観だけでなく、社会的な価値のことも考えてモノを選んでみましょう。",good:"未来の環境を見据えてモノを大切にする意識がとても高い。流行に左右されず、長く使えるオーソドックスなモノを選ぶ。計画性があるので、長期的な視点での無駄を減らせる。"},
+            "POFS": { title: "文化継承者", animal: "4", category: "守り育てる型", description: "社会や環境のためにモノを大切に残し、文化や価値を次世代に伝える意識が高いです。時に頑固で、新しいトレンドや変化への柔軟性に欠けることがあります。" ,suggestion:"自分のやり方にこだわり、他人の意見や新しい方法に耳を傾けにくい。モノを大切にするあまり、時には過剰な修理や保存に労力を費やしてしまう。社会的な貢献を意識する一方で、身近な人とのモノのやり取りは意外と苦手。",
+                      lets:"柔軟性を持つことが大切です。時には他者の意見を取り入れたり、新しい方法を試したりすることで、より効率的に社会貢献できるかもしれません。",good:"社会や環境のためにモノを大切に守り育てる意識を持っている。世代を超えてモノの価値を伝えることに喜びを感じる。計画的に長くモノを使うことができる。"},
+            "PECM": { title: "整理整頓家", animal: "5", category: "マイルール型", description: "不要なものはすぐ手放して効率よく暮らし、自分の快適な環境を維持できます。自分の快適さを優先し、社会的配慮よりも個人の利便性を重視する傾向があります。",suggestion:"自分の快適さばかり優先し、社会全体への配慮が欠けがち。まだ使えるモノでも、自分がいらなくなるとすぐに捨ててしまう。モノの循環や再利用にはあまり関心がなく、資源の無駄を生み出すことがある。",
+                      lets:"「譲る」「売る」という選択肢を習慣づけることで、あなたの不要品が誰かの役に立ち、社会的な循環に貢献できます。",good:"不要なモノをすぐに手放せるので、モノが増えすぎない。時間や労力を無駄にせず、効率的に生活できる。自分にとってストレスのないスマートな暮らしができる。"},
+            "PECS": { title: "実務家", animal: "6", category: "役立ち優先型", description: "社会に役立つ方法でモノを選び、効率的な生活を実践できます。便利さを優先するあまり、時にはモノを無駄に廃棄してしまうことがあります。" ,suggestion:"便利さを優先するあまり、リサイクルや再利用の手間を避け、すぐに廃棄してしまいがち。長期的な視点が欠け、目の前の効率にとらわれてしまう。便利だけど割高なサービスを利用し、結果的に無駄な出費が増えることがある。",
+                      lets:"「エコ」と「効率」は両立できると意識してみましょう。例えば、リサイクルショップやフリマアプリの活用は、モノを効率的に循環させる方法です。",good:"社会の役に立つ効率的な方法をいち早く実践できる。多くの人が便利だと感じるやり方を見つけることができる。テキパキと行動し、短時間で多くのことをこなせる。"},
+            "PEFM": { title: "戦略家", animal: "7", category: "先読み型", description: "先を読んでモノを効率化し、コストパフォーマンスを重視した生活ができます。合理的な判断は得意ですが、自分の利益や合理性に偏りがちです。" ,suggestion:"自分の利益や合理性に偏りがちで、他者や社会に貢献する意識が薄い。感情や直感に頼ることを避け、時に冷たい印象を与えてしまう。「お得」という理由だけで、本当に必要ないモノを買ってしまうことがある。",
+                      lets:"モノやサービスを選ぶ際、**「これが社会にとってどのような価値を生み出すか？」**という視点を加えてみましょう。",good:"先を読んで行動できるので、無駄な手間や出費を抑えられる。合理的な判断ができ、物事を効率的に進めることができる。自分にとっていちばんよいと考える選択を正確にできる。"},
+            "PEFS": { title: "改革者", animal: "8", category: "未来改革型", description: "社会の持続性を考えた効率的なモノの使い方を実践し、システムの改革を目指します。理想は高いですが、実行に移すまでに時間がかかることがあります。",suggestion:"完璧なしくみを求めるあまり、実行までに時間がかかりすぎる。理論は素晴らしいが、身近な人や状況に合わせた柔軟な対応が苦手。日々の小さな無駄にはあまり関心がなく、見過ごしてしまうことが多い。" ,
+                      lets:"まずは身近な小さなことから実践してみることが大切です。例えば、大学のキャンパスで使い捨てカップの代わりにマイカップを使うことを提案するなど、スモールスタートを意識してみましょう。",good:"社会全体で無駄をなくすための新しいしくみを提案できる。合理的なアイデアを考え、周囲を巻き込んで行動できる。長期的な視点で物事をとらえ、根本的な問題解決を目指せる。"},
+            "DOCM": { title: "工夫人", animal: "9", category: "工夫型", description: "身近なモノを創意工夫して新しい用途で活用するのが得意です。アレンジ力と器用さは高いですが、自分だけが楽しむことが多く、他人との共有は少ないかもしれません。" ,suggestion:"作ったものを自分だけで消費し、他人や社会に役立てる意識が薄い。無駄が出ないように計画的にモノを買うのが苦手。「いつか使うかも」と、不要なモノや素材を溜め込んでしまいがち。",
+                      lets:" 自分で工夫して作ったモノを、友人や家族にプレゼントしてみましょう。**「この工夫を誰かの役に立てる」**という視点が、モノの循環を促します。",good:"手元のモノを創意工夫して再利用するのが得意。予期せぬ無駄なモノが出ても、機転を利かせて活用できる。流行に左右されず、自分にとって価値があるモノを大切に使う。"},
+            "DOCS": { title: "再利用の達人", animal: "10", category: "循環型", description: "残り物や不要品を人や社会に役立つ形で生かすことができます。シェア精神は豊富ですが、モノを保存しすぎて結局溜まってしまうことがあります。" ,suggestion:"再利用しようとするあまり、不要なモノを溜め込みすぎてしまう。手間や時間をかけても、結果的に効率が悪くなってしまうことがある。「誰かに譲るため」という理由で、自分には不要なモノまで集めてしまう。",
+                      lets:"「溜め込む」と「循環させる」のバランスを意識しましょう。溜め込む前に、本当に再利用できるか、譲る価値があるかを冷静に判断することが大切です。",good:"残り物や不要品を、人や社会に役立つ形で再利用できる。フリマアプリやフードバンクなどを積極的に活用できる。モノの循環に貢献し、ゴミを減らすことができる。"},
+            "DOFM": { title: "保存者", animal: "11", category: "温存型", description: "未来の自分のためにモノを工夫して残し、長期的な生活の安定を図ります。自分の生活は充実していますが、他人への分配意識が薄い傾向があります。",suggestion:"未来の自分のことばかり考え、他人への分配や共有意識が薄い。モノや食料を溜め込みすぎると、結局使わずに期限切れになったり、腐らせてしまったりする。目の前の小さな無駄を見過ごしがち。" ,
+                      lets:"自分のためだけでなく、「今、困っている誰か」に目を向けることで、モノや食料の価値を最大限に活かすことができます。フードバンクや寄付を検討してみましょう。",good:"未来の自分のために、資源を工夫して長く保存できる。突然の出費や予期せぬ事態に備えることができる。長期的な視点で、モノや食料を無駄なく消費できる。"},
+            "DOFS": { title: "エコ発明家", animal: "12", category: "社会工夫型", description: "資源を未来へ残すための工夫をし、環境に優しい取り組みを人と共有します。実験的すぎて効率が悪くなったり、複雑になりすぎることもあります。",suggestion: "実験的なアイデアに偏りがちで、現実的でなかったり効率が悪かったりする。理論やアイデアばかりで、実際の行動が伴わないことがある。完璧なアイデアを求めるあまり、行動が遅れてしまう。",
+                      lets:"「やってみる」ことを優先しましょう。小さなことからでも、行動に移すことで、アイデアがより現実的なものになり、社会への貢献度も高まります。",good:"未来の社会のために、モノや資源を工夫して再利用するアイデアを生み出せる。アイデアを人と共有し、協力して実現しようとする。新しい発想で、従来の「もったいない」の概念を覆すことができる。"},
+            "DECM": { title: "便利屋", animal: "13", category: "即席型", description: "その場で効率的なモノ活用のアイデアを生み出すことができます。即興力と適応力は高いですが、長期的な計画や管理は苦手です。",suggestion:"長期的な計画や持続的な取り組みが苦手で、一時的な工夫に終わってしまう。便利さを追求するあまり、無駄なモノやサービスを安易に利用してしまう。未来の環境や社会への意識が薄い。" ,
+                      lets:"「今、この便利さが、未来の自分や誰かにどんな影響を与えるか？」**と一度立ち止まって考えてみましょう。",good:"その場の状況に合わせて、効率的な工夫を素早く生み出せる。面倒なことを避けるための工夫が得意なので、スマートに生活できる。柔軟性があり、新しいモノやサービスを抵抗なく受け入れられる。"},
+            "DECS": { title: "現場リーダー", animal: "14", category: "即応協力型", description: "社会や仲間のために効率よくモノを工夫して活用します。チームワークと協力は得意ですが、持続性が低く短期的な取り組みで終わることが多いです。",suggestion: "持続的な取り組みが苦手で、短期的なブームで終わることが多い。目先の効率ばかりを追求し、長期的な視点での無駄を見過ごしてしまう。周囲に合わせるあまり、自分の本当にやりたいことを見失うことがある。",
+                      lets:"「短期的な成功を、どうすれば長期的な習慣にできるか？」**を考えてみましょう。例えば、短期的なボランティアを、月に一度のルーティンにするなどです。",good:"社会のために効率的な工夫を素早く実行できる。仲間と協力して、目の前の課題を解決する力がある。新しいことにチャレンジする意欲が高い。"},
+            "DEFM": { title: "未来発明家", animal: "15", category: "柔軟未来型", description: "未来に役立つモノのアイデアを個人的に発明することができます。創造力と柔軟性は高いですが、社会との繋がりや協調性が薄い傾向があります。",suggestion:"社会性や他人のことをあまり考えず、自分のアイデアが自己満足で終わってしまうことがある。アイデアを具体化するまでの道のりが長く、なかなか実現に至らない。理論や空想が多く、日々の生活における小さな無駄には気づきにくい。", 
+                      lets:"アイデアを共有する場に積極的に参加してみましょう。他者からのフィードバックを得ることで、あなたのアイデアが社会的な価値を持つものになります。",good:"未来の自分に役立つ、革新的なアイデアを生み出せる。柔軟な発想力で、既存の枠にとらわれない工夫ができる。個人のニーズに合わせた、パーソナルな解決策を考案できる。"},
+            "DEFS": { title: "未来デザイナー", animal: "16", category: "共創未来型", description: "社会の未来を見据えた効率的で持続可能なモノのシステムを構想できます。理想的な仕組みは作れますが、現実に落とし込むのが難しいことがあります。" ,suggestion:"壮大なアイデアすぎて、現実の生活で実現させるのが難しい。理論的な部分を重視すると、実行段階でつまずいてしまう。完璧主義なため、なかなか行動に移せないことがある。",
+                      lets:"素晴らしいアイデアも、小さな一歩から始まります。まずは身近なコミュニティで、アイデアを試してみることから始めてみましょう。",good:"社会全体のことを考えて、無駄をなくすための新しいしくみを設計できる。効率性と持続可能性を両立させるアイデアを生み出せる。他者と協力し、より良い未来を創造しようとする意欲が高い。"},
+        };
+        
+            // ラッキーアクション一覧
+        //const luckyActions = [
+            "「新聞紙で窓ピカッと！」昔の日本の家では、新聞紙は窓拭きの定番。インクに含まれる油分と繊維のざらざら感で、ガラスのくもりや手垢がすっきり落ちるんです。専用クリーナーを買わなくても、身近なものでも十分きれいにできるのは、まさに暮らしの知恵。 👉今日は新聞紙を広げて、窓をピカピカにしてみようよ！",
+            "「牛乳パックはキッチンの味方！」牛乳を飲み終わったパック、すぐゴミ箱へ行っていませんか？内側は防水コーティングがされているから、まな板代わりや生ごみトレイにぴったり。昔から家庭でちょっとした下ごしらえの場面に使われてきました。使い切ってから捨てると、台所も気持ちもすっきり。👉今日は牛乳パックを広げて、小さなまな板にしてみようよ！",
+            "細かい紙がクッションに！👉今日はシュレッダー紙で、荷物をやさしく包んでみようよ！",
+            "割れても、輝く器！👉今日は壊れた器や道具を直して、もう一度大切にしてみようよ！",
+            "段ボールが家具や工作に変身！👉今日は段ボールをリメイクして、便利グッズを作ってみようよ！",
+            "びんは繰り返しの名人！👉今日はガラス瓶を洗って、保存容器にしてみようよ！",
+            "ペットボトルで小さな庭！👉今日はペットボトルで小さな緑を育ててみようよ！",
+            "靴下が掃除道具に変身！👉今日は古靴下で、床をサッと拭いてみようよ！",
+            "封筒も包装紙ももう一回！👉今日は使い終わった封筒や包装紙を再利用してみようよ！",
+            "カレンダーで折り紙タイム！👉今日はカレンダーを切って、折り紙を楽しんでみようよ！",
+            "透明ファイルで工作！👉今日は古いファイルを切って、下敷きにしてみようよ！",
+            "傘布が防水バッグに！👉今日は壊れた傘を解体して、防水アイテムにしてみようよ！",
+            "キラキラCDで楽しいリメイク！👉今日はCDをリメイクして、キラキラを楽しんでみようよ！"
+         //] ;
+        const luckyActions = [
+            "新聞紙で窓ピカッと！\n昔の日本の家では、新聞紙は窓拭きの定番。インクに含まれる油分と繊維のざらざら感で、ガラスのくもりや手垢がすっきり落ちるんです。専用クリーナーを買わなくても、身近なものでも十分きれいにできるのは、まさに暮らしの知恵。\n👉今日は新聞紙を広げて、窓をピカピカにしてみようよ！",
+            "牛乳パックはキッチンの味方！\n牛乳を飲み終わったパック、すぐゴミ箱へ行っていませんか？内側は防水コーティングがされているから、まな板代わりや生ごみトレイにぴったり。昔から家庭でちょっとした下ごしらえの場面に使われてきました。使い切ってから捨てると、台所も気持ちもすっきり。\n👉今日は牛乳パックを広げて、小さなまな板にしてみようよ！",
+            "細かい紙がクッションに！\nシュレッダー後の紙、ただ廃棄してしまうのは惜しい！紙繊維が空気を含んでふんわりするから、壊れやすいものを守る緩衝材として大活躍。物流の現場でも同じアイデアが活かされています。ゴミが梱包材に変身するなんてエコで素敵。\n👉今日はシュレッダー紙で、荷物をやさしく包んでみようよ！",
+            "割れても、輝く器！\n日本の伝統「金継ぎ」は、壊れた器を漆と金でつなぎ直す技法。割れ目は隠すのではなく、むしろ美しさに変える発想です。壊れたらおしまいではなく「直して生かす」文化が、世界からも注目されています。\n👉今日は壊れた器や道具を直して、もう一度大切にしてみようよ！",
+            "段ボールが家具や工作に変身！\n中が波形の段ボールは、軽くて強いのが特徴。戦後の物不足時代には棚や机代わりにもされました。今でも収納箱や子どもの工作にぴったり。強さと扱いやすさを兼ね備えた万能素材なんです。\n👉今日は段ボールをリメイクして、便利グッズを作ってみようよ！",
+            "びんは繰り返しの名人！\nガラス瓶は化学的に安定していて、食品保存にぴったり。江戸時代から「びん詰文化」として親しまれ、現代でもリユースびんの回収が行われています。中身を楽しんだ後も、保存容器として長く活躍。\n👉今日はガラス瓶を洗って、保存容器にしてみようよ！",
+            "ペットボトルで小さな庭！\n軽くて丈夫なペットボトルは、切れば立派な植木鉢。世界中で家庭菜園や地域活動に活用されています。ゴミとして出す前に植物を育てる器に変えると、暮らしがちょっと豊かになりますよ。\n👉今日はペットボトルで小さな緑を育ててみようよ！",
+            "靴下が掃除道具に変身！\n穴が開いた靴下や古布も、フローリングワイパーに装着すれば立派なお掃除グッズ。繊維がホコリをしっかりキャッチしてくれます。捨てるはずの布が家をきれいにするなんて、ちょっと楽しい気分になりますね。\n👉今日は古靴下で、床をサッと拭いてみようよ！",
+            "封筒も包装紙ももう一回！\n江戸時代には紙の回収が商売になるほど、紙は繰り返し使われていました。封筒や包装紙はちょっと工夫すれば再利用できて、暮らしの中で「紙を最後まで使う」意識が育ちます。\n👉今日は使い終わった封筒や包装紙を再利用してみようよ！",
+            "カレンダーで折り紙タイム！\n大きくてしっかりしたカレンダーやポスター紙は、折り紙や工作にぴったり。再生紙利用の教育の一環として学校でも紹介されています。不要な紙を遊びや学びに変えるって素敵ですね。\n👉今日はカレンダーを切って、折り紙を楽しんでみようよ！",
+            "透明ファイルで工作！\n壊れた透明ファイルも、そのままゴミにするのは惜しい！切って下敷きにしたり、型紙にしたりとアイデア次第で便利グッズに。ポリプロピレンの丈夫さが新しい役目をくれるんです。\n👉今日は古いファイルを切って、下敷きにしてみようよ！",
+            "傘布が防水バッグに！\n壊れた傘の布は、防水加工された丈夫なナイロンやポリエステル。捨てずにバッグやポーチにリメイクすれば、新しい命を吹き込めます。被災地の復興ワークショップでも活用された実例があります。\n👉今日は壊れた傘を解体して、防水アイテムにしてみようよ！",
+            "キラキラCDで楽しいリメイク！\n不要になったCDやDVDは、裏面が光を反射してとてもきれい。コースターにしたり、飾りにしたり、インドでは鏡代わりに使われたことも。音を残せなくても、光を楽しむ道具に生まれ変わります。\n👉今日はCDをリメイクして、キラキラを楽しんでみようよ！"
+            ];
+
+
+        
+ 
+        // 状態管理
+        let currentQuestion = 0;
+        let answers = [];
+
+        // 初期化
+        document.addEventListener('DOMContentLoaded', function() {
+            showCurrentQuestion();
+        });
+
+        // 現在の質問を表示
+        function showCurrentQuestion() {
+            const question = thingsQuestions[currentQuestion];
+            const progress = ((currentQuestion + 1) / thingsQuestions.length) * 100;
+            
+            // プログレスバー更新
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('progressText').textContent = `質問 ${currentQuestion + 1} / ${thingsQuestions.length}`;
+            
+            // 質問コンテンツ作成
+            const questionHTML = `
+                <div class="category-tag">${question.category}</div>
+                <div class="question-text">${question.text}</div>
+                <div class="answers-grid">
+                    <button class="answer-btn" data-value="3" onclick="selectAnswer(3)">はい</button>
+                    <button class="answer-btn" data-value="2" onclick="selectAnswer(2)">どちらかといえばはい</button>
+                    <button class="answer-btn" data-value="1" onclick="selectAnswer(1)">どちらかといえばいいえ</button>
+                    <button class="answer-btn" data-value="0" onclick="selectAnswer(0)">いいえ</button>
+                </div>
+            `;
+            
+            document.getElementById('questionContainer').innerHTML = questionHTML;
+            
+            // 既に回答がある場合は選択状態を復元
+            if (answers[currentQuestion] !== undefined) {
+                const selectedBtn = document.querySelector(`[data-value="${answers[currentQuestion]}"]`);
+                selectedBtn.classList.add('selected');
+                document.getElementById('nextBtn').disabled = false;
+            } else {
+                document.getElementById('nextBtn').disabled = true;
+            }
+            
+            // ナビゲーションボタンの状態更新
+            document.getElementById('prevBtn').disabled = currentQuestion === 0;
+            
+            if (currentQuestion === thingsQuestions.length - 1) {
+                document.getElementById('nextBtn').textContent = '結果を見る';
+            } else {
+                document.getElementById('nextBtn').textContent = '次の質問';
+            }
+        }
+
+        // 回答を選択
+        function selectAnswer(value) {
+            // 選択解除
+            document.querySelectorAll('.answer-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            // 新しい選択
+            const selectedBtn = document.querySelector(`[data-value="${value}"]`);
+            selectedBtn.classList.add('selected');
+            
+            answers[currentQuestion] = value;
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        // 次の質問
+        function nextQuestion() {
+            if (currentQuestion < thingsQuestions.length - 1) {
+                currentQuestion++;
+                showCurrentQuestion();
+            } else {
+                calculateAndShowResult();
+            }
+        }
+
+        // 前の質問
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showCurrentQuestion();
+            }
+        }
+
+        // 結果を計算して表示
+        function calculateAndShowResult() {
+            const scores = { P: 0, D: 0, O: 0, E: 0, C: 0, F: 0, M: 0, S: 0 };
+            
+            // スコア計算
+            thingsQuestions.forEach((question, index) => {
+                const score = answers[index] || 0;
+                scores[question.type] += score;
+            });
+            
+            // タイプ決定
+            const type =
+            (scores.P === scores.D ? (Math.random() < 0.5 ? 'P' : 'D') : (scores.P > scores.D ? 'P' : 'D')) +
+            (scores.O === scores.E ? (Math.random() < 0.5 ? 'O' : 'E') : (scores.O > scores.E ? 'O' : 'E')) +
+            (scores.C === scores.F ? (Math.random() < 0.5 ? 'C' : 'F') : (scores.C > scores.F ? 'C' : 'F')) +
+            (scores.M === scores.S ? (Math.random() < 0.5 ? 'M' : 'S') : (scores.M > scores.S ? 'M' : 'S'));
+            
+            
+            showResult(type);
+        }
+
+
+        // ランダムで1つ選ぶ
+        const randomLucky = luckyActions[Math.floor(Math.random() * luckyActions.length)];
+
+
+        // 結果を表示
+        function showResult(type) {
+            const result = resultTypes[type];
+            
+            const resultHTML = `
+                <div style="text-align: center;">
+                    <h1 style="font-size: 2.5em; color: #2c3e50; margin-bottom: 20px;">📦 モノ編診断結果</h1>
+                    
+                    
+                <div style="
+                        background-image: url('${result.animal}.png');
+                        background-size: cover;
+                        background-position: center;
+                        width: 100%;
+                        max-width: 500px;
+                        aspect-ratio: 1 / 1;
+                        margin: 0 auto 40px auto;
+                        border-radius: 20px;
+                    ">
+                </div>
+
+
+
+                    <div style="background: #f6ffed; padding: 40px; border-radius: 20px; margin: 40px 0; text-align: left;">
+                        <h3 style="font-size: 1.8em; color: #2c3e50; margin-bottom: 20px; text-align: center;">あなたのタイプ: ${type}</h3>
+                        <p style="font-size: 1.3em; line-height: 1.8; color: #2c3e50;">${result.description}</p>
+                    </div>
+                    
+
+                    <div style="background: #f6ffed; padding: 40px; border-radius: 20px; margin: 40px 0; text-align: left;">
+                        <h3 style="font-size: 1.8em; color: #2c3e50; margin-bottom: 20px; text-align: center;">あなたのgood</h3>
+                        <ul style="font-size: 1.3em; line-height: 1.8; color: #2c3e50;padding-left: 20px;">${result.good.split('。').filter(s => s.trim() !== '').map(s => `<li>${s.trim()}。</li>`).join('')}</p>
+                    </div>
+                    
+                    <div style="background: #f6ffed; padding: 40px; border-radius: 20px; margin: 40px 0; text-align: left;">
+                        <h3 style="font-size: 1.8em; color: #2c3e50; margin-bottom: 20px; text-align: center;">あなたのmore</h3>
+                        <ul style="font-size: 1.3em; line-height: 1.8; color: #2c3e50; padding-left: 20px;">
+                        ${result.suggestion.split('。').filter(s => s.trim() !== '').map(s => `<li>${s.trim()}。</li>`).join('')} </ul>
+                    </div>
+
+                    <div style="background: #fffbe6; padding: 40px; border-radius: 20px; margin: 40px 0; text-align: left;">
+                        <h3 style="font-size: 1.8em; color:#52c41a; margin-bottom: 20px; text-align: center;">ネクストアクション</h3>
+                         <ul style="font-size: 1.3em; line-height: 1.8; color: #2c3e50; padding-left: 20px;">
+                        ${result.lets.split('。').filter(s => s.trim() !== '').map(s => `<li>${s.trim()}。</li>`).join('')} </ul>
+                    </div>
+                    
+                    
+                    <div style="background: #fff7e6; padding: 40px; border-radius: 20px; margin: 40px 0;">
+                        <h3 style="font-size: 1.8em; color: #52c41a; margin-bottom: 2px;">🍀 今日のもったいない開運アクション</h3>
+                        <ul style="font-size: 1.3em; line-height: 1.8; color: #5a6c7d; white-space: pre-line;">${randomLucky}</p>
+                    </div>
+
+
+
+                    <div style="background: #f0f8ff; padding: 30px; border-radius: 15px; margin: 40px 0;">
+                        <h3 style="font-size: 1.5em; color: #52c41a; margin-bottom: 15px;">🌱 意外な無駄に気づくことができましたか？</h3>
+                        <p style="font-size: 1.1em; color: #5a6c7d;">
+                            皆さんはどのタイプでしたか？
+                            この診断を通じて、今まで気づかなかったモノに関する「もったいない」行動パターンを発見し、
+                            より豊かな暮らしへの第一歩を踏み出しましょう！
+                        </p>
+                    </div>
+                    
+                    <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-top: 50px;">
+                        <button onclick="restartDiagnosis()" style="background: linear-gradient(135deg, #52c41a, #73d13d); color: white; border: none; padding: 18px 35px; border-radius: 25px; cursor: pointer; font-size: 1.1em; font-weight: 600;">もう一度診断する</button>
+                        <button onclick="backToTop()" style="background: none; border: 2px solid #52c41a; color: #52c41a; padding: 16px 35px; border-radius: 25px; cursor: pointer; font-size: 1.1em;">トップに戻る</button>
+                    </div>
+                </div>
+            `;
+            
+            document.querySelector('.diagnosis-card').innerHTML = resultHTML;
+        }
+
+        // 診断をリスタート
+        function restartDiagnosis() {
+            currentQuestion = 0;
+            answers = [];
+            location.reload();
+        }
+
+        // トップに戻る
+        function backToTop() {
+            // 実際のサイトでは適切なURLを設定
+            alert('トップページに戻ります');
+            // window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>
